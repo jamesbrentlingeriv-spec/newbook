@@ -9,6 +9,6 @@
     "test": "node --use-system-ca --test tests/*.test.js"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "22.x"
   }
 }

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/meta.js": {
+      "maxDuration": 15
+    },
+    "api/models.js": {
+      "maxDuration": 30
+    },
+    "api/recommend.js": {
+      "maxDuration": 60
+    },
+    "api/recommend/stream.js": {
+      "maxDuration": 60
+    }
+  }
+}

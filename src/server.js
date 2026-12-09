@@ -1,9 +1,9 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AVAILABLE_SOURCES, CONFIG, GENRES, POPULAR_TAGS, ROOT_DIR } from './config.js';
-import { surfAllSites } from './scrapers/index.js';
-import { curateRecommendations, generateSearchStrategy, getFreeModels } from './ai/openrouter.js';
+import { CONFIG, ROOT_DIR } from './config.js';
+import { getFreeModels } from './ai/openrouter.js';
+import { getMetaPayload, runRecommendationPipeline } from './pipeline.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
@@ -51,76 +51,6 @@ function readJsonBody(req) {
   });
 }
 
-function parseCriteria(body = {}) {
-  const toList = val =>
-    Array.isArray(val)
-      ? val.map(String).map(s => s.trim()).filter(Boolean)
-      : typeof val === 'string'
-        ? val.split(',').map(s => s.trim()).filter(Boolean)
-        : [];
-
-  return {
-    query: typeof body.query === 'string' ? body.query.trim() : '',
-    author: typeof body.author === 'string' ? body.author.trim() : '',
-    genre: typeof body.genre === 'string' ? body.genre.trim() : '',
-    tags: toList(body.tags),
-    excludeTags: toList(body.excludeTags),
-    spiceLevel: typeof body.spiceLevel === 'string' ? body.spiceLevel.trim() : 'any',
-    sources: Array.isArray(body.sources) && body.sources.length ? body.sources : undefined
-  };
-}
-
-function resolveAiSettings(body = {}) {
-  const userKey = typeof body.openRouterApiKey === 'string' ? body.openRouterApiKey.trim() : '';
-  const model = typeof body.model === 'string' ? body.model.trim() : CONFIG.defaultOpenRouterModel;
-  return {
-    apiKey: userKey || CONFIG.openRouterApiKey || '',
-    model: model || 'openrouter/free'
-  };
-}
-
-/**
- * Executes the full pipeline: AI query planning -> live multi-site surfing -> AI curation.
- */
-async function runRecommendationPipeline(body, emit = () => {}) {
-  const criteria = parseCriteria(body);
-  const aiOpts = resolveAiSettings(body);
-
-  let aiPlan = null;
-  if (aiOpts.apiKey) {
-    emit('status', {
-      stage: 'planning',
-      message: 'Asking OpenRouter free AI to plan search queries & genre shelves...'
-    });
-    aiPlan = await generateSearchStrategy(criteria, aiOpts);
-  }
-
-  emit('status', {
-    stage: 'surfing',
-    message: 'Surfing selected book websites in parallel...'
-  });
-
-  const { books, sourceStats, searchPlan } = await surfAllSites(criteria, aiPlan, progress => {
-    emit('site', progress);
-  });
-
-  emit('status', {
-    stage: 'curating',
-    message: aiOpts.apiKey
-      ? `Curating ${books.length} discovered books with OpenRouter (${aiOpts.model})...`
-      : `Scoring ${books.length} discovered books across sources...`
-  });
-
-  const curated = await curateRecommendations(books, criteria, aiOpts);
-
-  return {
-    ...curated,
-    totalFound: books.length,
-    sourceStats,
-    searchPlan
-  };
-}
-
 function serveStaticFile(reqPath, res) {
   const safePath = path.normalize(reqPath === '/' ? '/index.html' : reqPath).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(PUBLIC_DIR, safePath);
@@ -137,18 +67,15 @@ function serveStaticFile(reqPath, res) {
   fs.createReadStream(fullPath).pipe(res);
 }
 
+/**
+ * Creates the local Node HTTP server for VelvetShelf.
+ */
 export function createAppServer() {
   return http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
     if (req.method === 'GET' && reqUrl.pathname === '/api/meta') {
-      return sendJson(res, 200, {
-        genres: GENRES,
-        popularTags: POPULAR_TAGS,
-        availableSources: AVAILABLE_SOURCES,
-        hasServerKey: Boolean(CONFIG.openRouterApiKey),
-        defaultModel: CONFIG.defaultOpenRouterModel
-      });
+      return sendJson(res, 200, getMetaPayload());
     }
 
     if (req.method === 'GET' && reqUrl.pathname === '/api/models') {

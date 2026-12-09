@@ -29,3 +29,11 @@ VelvetShelf surfs popular book websites in real time based on your search query,
 ```bash
 npm test
 ```
+
+## Deploying to Vercel
+
+This repository includes [vercel.json](vercel.json) and Web-Standard Serverless Functions in `api/` (`api/meta.js`, `api/models.js`, `api/recommend.js`, `api/recommend/stream.js`) alongside the static frontend in `public/`.
+
+1. Push to GitHub and import the repository in Vercel (or run `vercel --prod`).
+2. *(Optional)* Add `OPENROUTER_API_KEY` in Vercel Project Settings -> Environment Variables (users can also enter their own free key in the browser UI).
+
