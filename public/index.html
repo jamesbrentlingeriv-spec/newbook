@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelvetShelf — AI Erotica &amp; Romance Book Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">VS</div>
+        <div>
+          <h1>VelvetShelf</h1>
+          <p class="brand-sub">Live Multi-Site Erotica &amp; Steamy Romance Recommender &middot; 18+</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="openAiSettingsBtn" class="btn btn-ghost" type="button">
+          <span id="aiStatusDot" class="status-dot"></span>
+          <span id="aiStatusLabel">OpenRouter Free AI</span>
+        </button>
+        <button id="openShelfBtn" class="btn btn-secondary" type="button">
+          Saved Shelf <span id="shelfCountBadge" class="badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="search-panel glass-card">
+      <form id="searchForm">
+        <div class="hero-input-row">
+          <label class="field-label" for="queryInput">What are you craving to read?</label>
+          <div class="search-box">
+            <input
+              id="queryInput"
+              type="text"
+              placeholder="e.g. enemies to lovers billionaire, gothic monster romance, high-spice sapphic..."
+              autocomplete="off"
+            />
+            <button id="searchBtn" class="btn btn-primary" type="submit">
+              Surf &amp; Recommend
+            </button>
+          </div>
+          <div class="preset-row" aria-label="Quick prompts">
+            <span class="preset-label">Try:</span>
+            <button type="button" class="preset-chip" data-query="enemies to lovers dark romance" data-genre="dark-romance" data-spice="scorching">Dark Enemies-to-Lovers</button>
+            <button type="button" class="preset-chip" data-query="monster romance cozy steamy" data-genre="paranormal" data-spice="steamy">Steamy Monster Romance</button>
+            <button type="button" class="preset-chip" data-query="sapphic forbidden historical" data-genre="sapphic" data-spice="steamy">Sapphic Historical</button>
+            <button type="button" class="preset-chip" data-query="reverse harem academy" data-genre="reverse-harem" data-spice="scorching">Why Choose Academy</button>
+            <button type="button" class="preset-chip" data-query="classic literary erotica" data-genre="erotica" data-spice="scorching">Classic Literary Erotica</button>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="field">
+            <label class="field-label" for="authorInput">Author (optional)</label>
+            <input id="authorInput" type="text" placeholder="e.g. Sierra Simone, Katee Robert, Anaïs Nin" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="genreSelect">Genre / Subgenre</label>
+            <select id="genreSelect">
+              <option value="">All Erotica &amp; Romance</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="spiceSelect">Spice / Heat Level</label>
+            <select id="spiceSelect">
+              <option value="any">Any Spice Level</option>
+              <option value="warm">Warm / Sensual (1–3 flames)</option>
+              <option value="steamy" selected>Steamy (3–5 flames)</option>
+              <option value="scorching">Scorching / Explicit (4–5 flames)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="excludeInput">Exclude Tags / Warnings</label>
+            <input id="excludeInput" type="text" placeholder="e.g. cheating, pregnancy, non-con" />
+          </div>
+        </div>
+
+        <div class="tags-section">
+          <div class="tags-header">
+            <span class="field-label">Tropes &amp; Tags</span>
+            <div class="custom-tag-wrap">
+              <input id="customTagInput" type="text" placeholder="+ Add custom tag &amp; press Enter" />
+            </div>
+          </div>
+          <div id="tagsContainer" class="tags-cloud"></div>
+        </div>
+
+        <div class="sources-section">
+          <span class="field-label">Websites to Surf Live</span>
+          <div id="sourcesContainer" class="sources-grid"></div>
+        </div>
+      </form>
+    </section>
+
+    <section id="progressPanel" class="progress-panel glass-card hidden" aria-live="polite">
+      <div class="progress-header">
+        <div class="spinner"></div>
+        <span id="progressMessage">Preparing live website surf...</span>
+      </div>
+      <div id="siteProgressList" class="site-progress-grid"></div>
+    </section>
+
+    <section id="curatorBanner" class="curator-banner glass-card hidden">
+      <div class="curator-top">
+        <div>
+          <div class="curator-eyebrow">
+            <span id="curatorBadge" class="pill pill-accent">AI Curated</span>
+            <span id="curatorStats" class="muted-text"></span>
+          </div>
+          <p id="curatorNote" class="curator-note"></p>
+        </div>
+      </div>
+      <div id="followUpsRow" class="followups-row hidden"></div>
+    </section>
+
+    <section id="resultsSection">
+      <div id="emptyState" class="empty-state glass-card">
+        <h2>Discover your next unforgettable read</h2>
+        <p>
+          VelvetShelf surfs <strong>Goodreads</strong>, <strong>Apple Books</strong>, <strong>Open Library</strong>,
+          <strong>Wattpad</strong>, and <strong>Internet Archive</strong> in real time, merges metadata across sites,
+          and uses <strong>OpenRouter Free AI</strong> to curate matches tailored to your exact tropes, author vibe, and heat level.
+        </p>
+      </div>
+      <div id="resultsGrid" class="results-grid"></div>
+    </section>
+  </main>
+
+  <!-- OpenRouter Free AI Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-backdrop" data-close-modal="settingsModal"></div>
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">OpenRouter Free AI Settings</h2>
+        <button type="button" class="icon-btn" data-close-modal="settingsModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">
+          VelvetShelf exclusively uses OpenRouter's zero-cost tier (<code>openrouter/free</code> auto-router and <code>:free</code> models).
+          Get a free key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>.
+          Your key is kept locally in your browser.
+        </p>
+
+        <div class="field">
+          <label class="field-label" for="apiKeyInput">OpenRouter API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="sk-or-v1-... (leave blank if configured in .env)" autocomplete="off" />
+          <span id="serverKeyHint" class="helper-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="modelSelect">Free Model</label>
+          <select id="modelSelect">
+            <option value="openrouter/free">Free Models Router (openrouter/free)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="clearKeyBtn" type="button" class="btn btn-ghost">Clear Key</button>
+        <button id="saveSettingsBtn" type="button" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Shelf Drawer -->
+  <aside id="shelfDrawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="shelfDrawerTitle">
+    <div class="modal-backdrop" data-close-modal="shelfDrawer"></div>
+    <div class="drawer-panel glass-card">
+      <div class="modal-header">
+        <h2 id="shelfDrawerTitle">Saved Reading List</h2>
+        <button type="button" class="icon-btn" data-close-modal="shelfDrawer" aria-label="Close">&times;</button>
+      </div>
+      <div class="drawer-actions">
+        <button id="exportMarkdownBtn" type="button" class="btn btn-secondary btn-sm">Export Markdown</button>
+        <button id="clearShelfBtn" type="button" class="btn btn-ghost btn-sm">Clear All</button>
+      </div>
+      <div id="shelfList" class="shelf-list"></div>
+    </div>
+  </aside>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

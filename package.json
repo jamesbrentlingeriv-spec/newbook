@@ -1,0 +1,14 @@
+{
+  "name": "velvetshelf",
+  "version": "1.0.0",
+  "description": "AI-powered erotica & steamy romance book recommender that surfs popular book websites in real time using OpenRouter free models.",
+  "type": "module",
+  "scripts": {
+    "start": "node --use-system-ca src/server.js",
+    "dev": "node --use-system-ca --watch src/server.js",
+    "test": "node --use-system-ca --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
